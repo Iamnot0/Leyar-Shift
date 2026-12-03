@@ -10,6 +10,7 @@ import { HEAT_WORDS, RAIN_WORDS, REMINDER } from '../content/copy';
 import { WorkingState } from '../working/WorkingState';
 import { BestFitCard, MonthsCard, ScoresCard, SourcesCard, SwitchCard } from './cards';
 import { FieldCard, type PictureProps } from './FieldCard';
+import { PrintReport } from './PrintReport';
 
 const COMPARISON_ID = 'comparison';
 
@@ -96,41 +97,44 @@ export function ResultsScreen(props: ResultsScreenProps) {
         <Failure error={run.error} scenarioIsNormal={scenarioIsNormal} onRetry={onRetry} onNormal={() => onScenarioChange({ rainfall: 'normal', temperature: 'normal' })} onOpenSetup={() => onOpenSetup(0)} />
       ) : (
         <>
-          <h1 className="visually-hidden">Crop rotation for {headingPlace}</h1>
-          <div className="row row--top">
-            <BestFitCard analysis={run.analysis} comparisonId={COMPARISON_ID} onChangePriorities={() => onOpenSetup(2)} />
-            <FieldCard field={field} analysis={run.analysis} {...picture} />
-          </div>
-          <section className="strip" aria-labelledby="kind-of-year">
-            <div className="strip__body">
-              <h2 id="kind-of-year" className="card__title card__title--small">
-                Try a different kind of year
-              </h2>
-              <p className="secondary">
-                See if the answer still holds when the weather turns.
-                {!scenarioIsNormal && ' Everything shown for this kind of year is worked out by our model, not measured.'}
-              </p>
+          <div className="screen-part results-screen-view">
+            <h1 className="visually-hidden">Crop rotation for {headingPlace}</h1>
+            <div className="row row--top">
+              <BestFitCard analysis={run.analysis} comparisonId={COMPARISON_ID} onChangePriorities={() => onOpenSetup(2)} />
+              <FieldCard field={field} analysis={run.analysis} {...picture} />
             </div>
-            <Segmented legend="Rain" inline options={RAIN_OPTIONS} value={scenario.rainfall} onChange={(rainfall) => onScenarioChange({ ...scenario, rainfall })} />
-            <Segmented legend="Heat" inline options={HEAT_OPTIONS} value={scenario.temperature} onChange={(temperature) => onScenarioChange({ ...scenario, temperature })} />
-          </section>
-          <div className="row">
-            <SwitchCard key={run.analysis.analysis_id} analysis={run.analysis} id={COMPARISON_ID} />
-            <MonthsCard analysis={run.analysis} />
+            <section className="strip" aria-labelledby="kind-of-year">
+              <div className="strip__body">
+                <h2 id="kind-of-year" className="card__title card__title--small">
+                  Try a different kind of year
+                </h2>
+                <p className="secondary">
+                  See if the answer still holds when the weather turns.
+                  {!scenarioIsNormal && ' Everything shown for this kind of year is worked out by our model, not measured.'}
+                </p>
+              </div>
+              <Segmented legend="Rain" inline options={RAIN_OPTIONS} value={scenario.rainfall} onChange={(rainfall) => onScenarioChange({ ...scenario, rainfall })} />
+              <Segmented legend="Heat" inline options={HEAT_OPTIONS} value={scenario.temperature} onChange={(temperature) => onScenarioChange({ ...scenario, temperature })} />
+            </section>
+            <div className="row">
+              <SwitchCard key={run.analysis.analysis_id} analysis={run.analysis} id={COMPARISON_ID} />
+              <MonthsCard analysis={run.analysis} />
+            </div>
+            <ScoresCard analysis={run.analysis} rotationConfirmed={rotationConfirmed} onConfirmRotation={onConfirmRotation} onChangeRotation={() => onOpenSetup(3)} />
+            <SourcesCard analysis={run.analysis} />
+            <footer className="strip strip--tint">
+              <span className="strip__icon">
+                <InfoIcon />
+              </span>
+              <p className="strip__body">
+                {REMINDER} Every number here names its source, and every rotation lists what to check on your own land.
+              </p>
+              <button type="button" className="button print-hidden" onClick={() => window.print()}>
+                Print this for your agronomist
+              </button>
+            </footer>
           </div>
-          <ScoresCard analysis={run.analysis} rotationConfirmed={rotationConfirmed} onConfirmRotation={onConfirmRotation} onChangeRotation={() => onOpenSetup(3)} />
-          <SourcesCard analysis={run.analysis} />
-          <footer className="strip strip--tint">
-            <span className="strip__icon">
-              <InfoIcon />
-            </span>
-            <p className="strip__body">
-              {REMINDER} Every number here names its source, and every rotation lists what to check on your own land.
-            </p>
-            <button type="button" className="button print-hidden" onClick={() => window.print()}>
-              Print this for your agronomist
-            </button>
-          </footer>
+          <PrintReport field={field} analysis={run.analysis} placeLabel={headingPlace} />
         </>
       )}
     </>
